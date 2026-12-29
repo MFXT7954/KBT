@@ -3,6 +3,134 @@ if getgenv().LoadScript then
 	print("[KBT HUB] Script is already running")
 	return
 end
+
+-- ===== KBT HUB KEY SYSTEM =====
+do
+	local HttpService_K = game:GetService("HttpService")
+	local Players_K = game:GetService("Players")
+	local LocalPlayer_K = Players_K.LocalPlayer or Players_K.PlayerAdded:Wait()
+
+	local KEY_URL = "https://raw.githubusercontent.com/MFXT7954/KBT-HUB-KEY/refs/heads/main/KeySystem.lua"
+	local KeySystem_K
+	do
+		local ok, mod = pcall(function()
+			return loadstring(game:HttpGet(KEY_URL))()
+		end)
+		if ok and type(mod) == "table" then
+			KeySystem_K = mod
+		end
+	end
+
+	if not KeySystem_K then
+		warn("[KBT HUB][Key] Khong tai duoc he thong key, kiem tra lai mang hoac link KeySystem.lua")
+		return
+	end
+
+	local savedKey = nil
+	do
+		local ok1, res1 = pcall(KeySystem_K.LoadSavedKey)
+		if ok1 then savedKey = res1 end
+	end
+
+	if not savedKey then
+		local Gui = Instance.new("ScreenGui")
+		Gui.Name = "KBTKeyGate"
+		Gui.ResetOnSpawn = false
+		Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		pcall(function() Gui.Parent = (gethui and gethui()) or game:GetService("CoreGui") end)
+		if not Gui.Parent then
+			Gui.Parent = LocalPlayer_K:WaitForChild("PlayerGui")
+		end
+
+		local Frame = Instance.new("Frame", Gui)
+		Frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		Frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+		Frame.Size = UDim2.new(0, 320, 0, 170)
+		Frame.BackgroundColor3 = Color3.fromRGB(12, 19, 40)
+
+		local Corner = Instance.new("UICorner", Frame)
+		Corner.CornerRadius = UDim.new(0, 14)
+
+		local Stroke = Instance.new("UIStroke", Frame)
+		Stroke.Color = Color3.fromRGB(56, 148, 255)
+		Stroke.Thickness = 1.5
+		Stroke.Transparency = 0.2
+
+		local Title = Instance.new("TextLabel", Frame)
+		Title.BackgroundTransparency = 1
+		Title.Position = UDim2.new(0, 0, 0, 14)
+		Title.Size = UDim2.new(1, 0, 0, 26)
+		Title.Font = Enum.Font.GothamBlack
+		Title.TextSize = 20
+		Title.TextColor3 = Color3.fromRGB(56, 148, 255)
+		Title.Text = "KBT HUB"
+
+		local Status = Instance.new("TextLabel", Frame)
+		Status.BackgroundTransparency = 1
+		Status.Position = UDim2.new(0, 10, 0, 44)
+		Status.Size = UDim2.new(1, -20, 0, 20)
+		Status.Font = Enum.Font.Gotham
+		Status.TextSize = 13
+		Status.TextColor3 = Color3.fromRGB(200, 215, 240)
+		Status.Text = "Nhap key de tiep tuc"
+
+		local Box = Instance.new("TextBox", Frame)
+		Box.Position = UDim2.new(0, 20, 0, 72)
+		Box.Size = UDim2.new(1, -40, 0, 34)
+		Box.BackgroundColor3 = Color3.fromRGB(21, 30, 52)
+		Box.TextColor3 = Color3.fromRGB(235, 240, 255)
+		Box.PlaceholderText = "Nhap key..."
+		Box.Font = Enum.Font.Gotham
+		Box.TextSize = 14
+		Box.ClearTextOnFocus = false
+		Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 8)
+
+		local Btn = Instance.new("TextButton", Frame)
+		Btn.Position = UDim2.new(0, 20, 0, 118)
+		Btn.Size = UDim2.new(1, -40, 0, 34)
+		Btn.BackgroundColor3 = Color3.fromRGB(56, 148, 255)
+		Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Btn.Font = Enum.Font.GothamBold
+		Btn.TextSize = 15
+		Btn.Text = "XAC NHAN"
+		Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 8)
+
+		local verified = false
+		local function tryVerify()
+			local inputKey = Box.Text
+			if not inputKey or inputKey == "" then
+				Status.Text = "Vui long nhap key!"
+				Status.TextColor3 = Color3.fromRGB(255, 90, 90)
+				return
+			end
+			Status.Text = "Dang kiem tra..."
+			Status.TextColor3 = Color3.fromRGB(200, 215, 240)
+			local ok2, result2, reason2 = pcall(KeySystem_K.Verify, inputKey)
+			if ok2 and result2 then
+				pcall(KeySystem_K.SaveKey, inputKey)
+				Status.Text = "Thanh cong!"
+				Status.TextColor3 = Color3.fromRGB(100, 220, 140)
+				verified = true
+			else
+				if ok2 then
+					Status.Text = tostring(reason2 or "Key sai")
+				else
+					Status.Text = "Loi kiem tra key"
+				end
+				Status.TextColor3 = Color3.fromRGB(255, 90, 90)
+			end
+		end
+
+		Btn.MouseButton1Click:Connect(tryVerify)
+		Box.FocusLost:Connect(function(enterPressed)
+			if enterPressed then tryVerify() end
+		end)
+
+		repeat task.wait() until verified
+		Gui:Destroy()
+	end
+end
+-- ===== END KBT HUB KEY SYSTEM =====
 M.fn_6148 = function()
 	local request_
 	if type(syn) ~= "table" or type(syn.request) ~= "function" then
